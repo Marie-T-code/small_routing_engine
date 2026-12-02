@@ -40,7 +40,7 @@
 \i /SQL/05_algorithms/01_dijkstra/02_post_processing/route_metrics.sql
 
 \echo '--- export_route_api function : Returns a single GeoJSON Feature (API SRID, default: EPSG:4326) with user-facing metrics. ---'
-\i SQL/05_algorithms/01_dijkstra/04_export_modes/export_route_api.sql
+\i /SQL/05_algorithms/01_dijkstra/04_export_modes/export_route_api.sql
 
 \echo ''
 \echo '>>> END : /SQL/06_MASTERS/20_MASTER_ROUTING_FUNCTIONS.sql'

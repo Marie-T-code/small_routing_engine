@@ -2,7 +2,7 @@
 --
 -- Post-processing: routing table (dijkstra_snap() -> route LINESTRING + distance + estimated time
 --
--- Input  : lat1, lon1, lat2, lon2 (EPSG:4326) + speed_kmh
+-- Input  : lat1, lon1, lat2, lon2 (EPSG:4326), profile + speed_kmh
 -- Output : total_m, total_km, estimated_time_min, route_geom_graph (2154), route_geom_api (4326)
 --
 -- Notes:
@@ -13,7 +13,7 @@
 --   Edges are 2-point segments, so strict dedup suffices (no intermediate points to misorder).
 
 DROP FUNCTION IF EXISTS public.route_metrics(
-    DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION
+    DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, TEXT, DOUBLE PRECISION
 );
 
 
@@ -22,15 +22,16 @@ CREATE FUNCTION public.route_metrics(
     lon1 DOUBLE PRECISION,
     lat2 DOUBLE PRECISION,
     lon2 DOUBLE PRECISION,
+    profile TEXT,
     speed_kmh DOUBLE PRECISION DEFAULT routing_default_speed_kmh()
 )
 RETURNS TABLE(
-    total_m            DOUBLE PRECISION, 
+    total_m            DOUBLE PRECISION,
     total_km           DOUBLE PRECISION,
-    estimated_time_min DOUBLE PRECISION, 
-    route_geom_graph         geometry(Linestring), 
+    estimated_time_min DOUBLE PRECISION,
+    route_geom_graph         geometry(Linestring),
     route_geom_api           geometry(Linestring)
-    
+
 )
 LANGUAGE plpgsql AS $$
 DECLARE
@@ -40,7 +41,7 @@ DECLARE
 BEGIN
     WITH route AS (
         SELECT seq, geom, length_m
-        FROM public.dijkstra_snap(lat1, lon1, lat2, lon2)
+        FROM public.dijkstra_snap(lat1, lon1, lat2, lon2, profile)
         ORDER BY seq
     ),
     stats AS (
@@ -65,7 +66,7 @@ BEGIN
         INTO v_edges_count, v_total_m, v_route_geom_raw
         FROM stats
         CROSS JOIN line;
-    
+
     IF v_edges_count = 0 THEN
         RAISE EXCEPTION
             '[ROUTING:NO_PATH] no path found between selected points'
