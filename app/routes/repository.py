@@ -8,6 +8,7 @@ import json
 import psycopg2
 
 from routes.exceptions import RouteSearchError, RouteNotFoundError
+from routes.enums import RouteProfile
 from utils.coverage import check_within_coverage
 from utils.db_errors import parse_pg_error_code, parse_pg_error_message
 
@@ -32,15 +33,15 @@ class RouteRepository:
 
     def find_route(
             self, lat_start: float, lon_start: float,
-            lat_end: float, lon_end: float, speed_kmh: float,
+            lat_end: float, lon_end: float, profile: RouteProfile, speed_kmh: float,
             ) -> dict:
         check_within_coverage(self.connection, lat_start, lon_start)
         check_within_coverage(self.connection, lat_end, lon_end)
         try:
             with self.connection.cursor() as cursor:
                 cursor.execute(
-                    "SELECT export_route_api(%s, %s, %s, %s, %s)",
-                    (lat_start, lon_start, lat_end, lon_end, speed_kmh),
+                    "SELECT export_route_api(%s, %s, %s, %s, %s, %s)",
+                    (lat_start, lon_start, lat_end, lon_end, profile.value, speed_kmh),
                     )
                 result = cursor.fetchone()[0]
                 if result is None:
