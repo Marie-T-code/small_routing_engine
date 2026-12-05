@@ -7,6 +7,7 @@ import psycopg2
 from pois.models import POI
 from pois.enums import POICategory
 from pois.exceptions import POISearchError, POIRouteNotFoundError
+from routes.enums import RouteProfile
 from utils.db_errors import parse_pg_error_code, parse_pg_error_message
 from utils.coverage import check_within_coverage
 
@@ -21,6 +22,7 @@ class POIRepository:
             lon_start: float,
             lat_end: float,
             lon_end: float,
+            profile: RouteProfile,
             radius_m: float,
             category: POICategory
             ) -> list[POI]:
@@ -44,13 +46,13 @@ class POIRepository:
                     FROM public.pois p
                     CROSS JOIN (
                         SELECT route_geom_graph
-                        FROM public.route_metrics(%s, %s, %s, %s)
+                        FROM public.route_metrics(%s, %s, %s, %s, %s)
                     ) r
                     WHERE ST_DWithin(p.geom, r.route_geom_graph, %s)
                     AND p.category = %s
                     ORDER BY distance_m
                     """,
-                    (lat_start, lon_start, lat_end, lon_end, radius_m, category.value),
+                    (lat_start, lon_start, lat_end, lon_end, profile.value, radius_m, category.value),
                 )
                 rows = cursor.fetchall()
         except psycopg2.Error as e:

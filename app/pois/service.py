@@ -16,6 +16,7 @@ class POIService:
             request.lon_start,
             request.lat_end,
             request.lon_end,
+            request.profile,
             request.radius_m,
             request.category
             )
