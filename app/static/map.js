@@ -3,6 +3,7 @@
 // query /api/route, and draw the returned GeoJSON.
 
 const NEVERS = [46.9896, 3.1591];
+const DEFAULT_PROFILE = "flat";
 const DEFAULT_SPEED_KMH = 15;
 const POI_RADIUS_M = 500;
 const map = L.map("map").setView(NEVERS, 14);
@@ -90,6 +91,7 @@ async function drawRoute(a, b) {
     const url =
         `/api/route?lat_start=${a.lat}&lon_start=${a.lng}` +
         `&lat_end=${b.lat}&lon_end=${b.lng}`+
+        `&profile=${DEFAULT_PROFILE}`+
         `&speed_kmh=${DEFAULT_SPEED_KMH}`;
     info.textContent = "Computing route..."
 
@@ -130,6 +132,7 @@ async function loadPois(category, btn) {
     const url =
     `/api/pois_search?lat_start=${a.lat}&lon_start=${a.lng}` +
     `&lat_end=${b.lat}&lon_end=${b.lng}` +
+    `&profile=${DEFAULT_PROFILE}`+
     `&category=${category}&radius_m=${POI_RADIUS_M}`;
 
     try {
