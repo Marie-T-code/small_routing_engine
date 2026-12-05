@@ -1,5 +1,5 @@
     /* app/static/style.css */
-    
+
     html, body { margin: 0; height: 100%; }
 
 
@@ -26,7 +26,27 @@
     font-family: system-ui, sans-serif; font-size: 13px;
     box-shadow: 0 1px 4px rgba(28, 23, 23, 0.716);
 }
-.poi-btn.active { 
-    background: #2563eb; 
-    color: rgb(204, 202, 195); 
+.poi-btn.active {
+    background: #2563eb;
+    color: rgb(204, 202, 195);
 }
+
+/* Profile panel (flat / slope) */
+#profile-panel {
+    position: absolute; top: 10px; right: 10px; z-index: 1000;
+    margin: 0; border: none;
+    display: flex; gap: 12px; align-items: center;
+    background: rgb(204, 202, 195); padding: 8px 12px; border-radius: 6px;
+    font-family: system-ui, sans-serif; font-size: 14px;
+    box-shadow: 0 1px 4px rgba(28, 23, 23, 0.716);
+}
+
+#profile-panel legend {
+    float: left; padding: 0; margin-right: 4px; font-weight: 600;
+}
+
+#profile-panel label { cursor: pointer; }
+
+#profile-panel input { accent-color: #2563eb; cursor: pointer; }
+
+#profile-panel input:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }

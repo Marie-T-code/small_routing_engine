@@ -3,7 +3,6 @@
 // query /api/route, and draw the returned GeoJSON.
 
 const NEVERS = [46.9896, 3.1591];
-const DEFAULT_PROFILE = "flat";
 const DEFAULT_SPEED_KMH = 15;
 const POI_RADIUS_M = 500;
 const map = L.map("map").setView(NEVERS, 14);
@@ -88,10 +87,11 @@ document.querySelectorAll(".poi-btn").forEach((btn) => {
 
 
 async function drawRoute(a, b) {
+    const profile = document.querySelector('input[name="profile"]:checked').value;
     const url =
         `/api/route?lat_start=${a.lat}&lon_start=${a.lng}` +
         `&lat_end=${b.lat}&lon_end=${b.lng}`+
-        `&profile=${DEFAULT_PROFILE}`+
+        `&profile=${profile}`+
         `&speed_kmh=${DEFAULT_SPEED_KMH}`;
     info.textContent = "Computing route..."
 
@@ -109,7 +109,7 @@ async function drawRoute(a, b) {
         routeLayer = L.geoJSON(data, {
             style: { color: "#2563eb", weight: 5, opacity: 0.8 },
         }).addTo(map);
-        currentRoute = {a, b};
+        currentRoute = {a, b, profile};
         poiPanel.classList.remove("hidden");
 
         map.fitBounds(routeLayer.getBounds(), { padding: [40, 40] });
@@ -128,11 +128,11 @@ async function loadPois(category, btn) {
     // Guard: POI search needs an existing route (corridor along the path).
     if (!currentRoute) return;
 
-    const { a, b } = currentRoute;
+    const { a, b, profile } = currentRoute;
     const url =
     `/api/pois_search?lat_start=${a.lat}&lon_start=${a.lng}` +
     `&lat_end=${b.lat}&lon_end=${b.lng}` +
-    `&profile=${DEFAULT_PROFILE}`+
+    `&profile=${profile}`+
     `&category=${category}&radius_m=${POI_RADIUS_M}`;
 
     try {
