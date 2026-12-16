@@ -55,47 +55,62 @@ echo "=== /api/route ==="
 # [NOMINAL] short urban route (~2km, one-way respected)
 check "[NOMINAL] short route → 200" "200" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&speed_kmh=15")"
+    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat&speed_kmh=15")"
 
 # [NOMINAL] long route (~33km)
 check "[NOMINAL] long route → 200" "200" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/route?lat_start=46.86025&lon_start=3.16577&lat_end=47.1189&lon_end=3.26215&speed_kmh=15")"
+    "$BASE_URL/api/route?lat_start=46.86025&lon_start=3.16577&lat_end=47.1189&lon_end=3.26215&profile=flat&speed_kmh=15")"
+
+# [NOMINAL] valid request along route with profile=slope, length_m=15
+check "[NOMINAL] forest route, profile=slope → 200" "200" \
+    "$(curl -s -o /dev/null -w "%{http_code}" \
+    "$BASE_URL/api/route?lat_start=47.0234141&lon_start=3.303768&lat_end=47.0175201&lon_end=3.2934372&profile=slope&speed_kmh=15")"
 
 # [ERROR] same point as start and end — rejected by fail-fast SamePointError → 400
 check "[ERROR] same point start=end → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.9868901&lon_end=3.1697954&speed_kmh=15")"
+    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.9868901&lon_end=3.1697954&profile=flat&speed_kmh=15")"
+
+# [ERROR] profile missing
+check "[ERROR] profile missing → 400" "400" \
+    "$(curl -s -o /dev/null -w "%{http_code}" \
+    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&speed_kmh=15")"
 
 # [ERROR] speed_kmh missing → 400
 check "[ERROR] speed_kmh missing → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461")"
+    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat")"
 
 # [ERROR] lat_start missing → 400
 check "[ERROR] lat_start missing → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/route?lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&speed_kmh=15")"
+    "$BASE_URL/api/route?lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat&speed_kmh=15")"
 
 # [ERROR] all parameters missing → 400
 check "[ERROR] all parameters missing → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
     "$BASE_URL/api/route")"
 
+# [ERROR] profile invalid ("zombie") → 400
+check "[ERROR] profile=zombie invalid → 400" "400" \
+    "$(curl -s -o /dev/null -w "%{http_code}" \
+    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=zombie&speed_kmh=15")"
+
 # [ERROR] speed_kmh = 9 (too low, < 10) → 400
 check "[ERROR] speed_kmh=9 too low → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&speed_kmh=9")"
+    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat&speed_kmh=9")"
 
 # [ERROR] speed_kmh = 26 (too high, > 25) → 400
 check "[ERROR] speed_kmh=26 too high → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&speed_kmh=26")"
+    "$BASE_URL/api/route?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat&speed_kmh=26")"
 
 # [ERROR] coordinates out of coverage zone (Paris — Alésia / Gare de l'Est) → 422
 check "[ERROR] out of coverage zone → 422" "422" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/route?lat_start=48.827867&lon_start=2.326583&lat_end=48.876789&lon_end=2.359446&speed_kmh=15")"
+    "$BASE_URL/api/route?lat_start=48.827867&lon_start=2.326583&lat_end=48.876789&lon_end=2.359446&profile=flat&speed_kmh=15")"
 
 
 # ---------------------------------------------------------------------------
@@ -107,32 +122,47 @@ echo "=== /api/pois_search ==="
 # [NOMINAL] valid request along short route, category=bike, radius=200m
 check "[NOMINAL] pois_search → 200" "200" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&category=bike&radius_m=200")"
+    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat&category=bike&radius_m=200")"
+
+# [NOMINAL] valid request along route with profile=slope, category=catering, radius=1000m
+check "[NOMINAL] pois_search, profile=slope → 200" "200" \
+    "$(curl -s -o /dev/null -w "%{http_code}" \
+    "$BASE_URL/api/pois_search?lat_start=47.0234141&lon_start=3.303768&lat_end=47.0175201&lon_end=3.2934372&profile=slope&category=catering&radius_m=1000")"
 
 # [ERROR] category missing → 400
 check "[ERROR] category missing → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&radius_m=200")"
+    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat&radius_m=200")"
 
 # [ERROR] radius_m missing → 400
 check "[ERROR] radius_m missing → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&category=bike")"
+    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&category=bike&profile=flat")"
+
+# [ERROR] profile missing
+check "[ERROR] profile missing → 400" "400" \
+    "$(curl -s -o /dev/null -w "%{http_code}" \
+    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&category=bike&radius_m=200")"
 
 # [ERROR] category invalid ("zombie") → 400
 check "[ERROR] category=zombie invalid → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&category=zombie&radius_m=200")"
+    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat&category=zombie&radius_m=200")"
+
+# [ERROR] profile invalid ("zombie") → 400
+check "[ERROR] profile=zombie invalid → 400" "400" \
+    "$(curl -s -o /dev/null -w "%{http_code}" \
+    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=zombie&category=bike&radius_m=200")"
 
 # [ERROR] radius_m = 5 (too small, < 10) → 400
 check "[ERROR] radius_m=5 too small → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&category=bike&radius_m=5")"
+    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat&category=bike&radius_m=5")"
 
 # [ERROR] radius_m = 2000 (too large, > 1000) → 400
 check "[ERROR] radius_m=2000 too large → 400" "400" \
     "$(curl -s -o /dev/null -w "%{http_code}" \
-    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&category=bike&radius_m=2000")"
+    "$BASE_URL/api/pois_search?lat_start=46.9868901&lon_start=3.1697954&lat_end=46.98779081&lon_end=3.16548461&profile=flat&category=bike&radius_m=2000")"
 
 
 # ---------------------------------------------------------------------------

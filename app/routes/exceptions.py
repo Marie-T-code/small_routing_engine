@@ -14,5 +14,10 @@ class InvalidSpeedError(ClientError):
     pass
 
 
+class InvalidProfileError(ClientError):
+    pass
+
 class RouteSearchError(Exception):
     pass
+
+

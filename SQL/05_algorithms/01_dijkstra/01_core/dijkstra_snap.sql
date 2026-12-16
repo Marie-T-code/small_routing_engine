@@ -6,13 +6,14 @@
 -- - Snapping is performed against routing_vertices (graph vertices).
 -- - Bounding box optimization is applied to filter edges before Dijkstra exploration.
 -- - If bbox filtering fails to find a path, retries on the full graph (fallback strategy).
--- - The returned result is the raw path from dijkstra_only(start_node, end_node, bbox).
+-- - The returned result is the raw path from dijkstra_only(start_node, end_node, profile, bbox).
 
-DROP FUNCTION IF EXISTS dijkstra_snap(DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION);
+DROP FUNCTION IF EXISTS dijkstra_snap(DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, DOUBLE PRECISION, TEXT);
 
 CREATE FUNCTION dijkstra_snap(
   lat1 DOUBLE PRECISION, lon1 DOUBLE PRECISION,
-  lat2 DOUBLE PRECISION, lon2 DOUBLE PRECISION
+  lat2 DOUBLE PRECISION, lon2 DOUBLE PRECISION,
+  profile TEXT
 )
 RETURNS TABLE (
   seq      INTEGER,
@@ -33,18 +34,18 @@ BEGIN
   SELECT id, the_geom INTO t_id, t_geom FROM snap_to_nearest_node(lat2, lon2);
 
   bbox := compute_routing_bbox(s_geom, t_geom);
-  
+
 
 
   -- Return the path (if any)
   RETURN QUERY
-  SELECT * FROM public.dijkstra_only(s_id, t_id, bbox);
+  SELECT * FROM public.dijkstra_only(s_id, t_id, profile, bbox);
 
   IF NOT FOUND THEN
   -- Retry without bbox (full graph)
     RETURN QUERY
-    SELECT * FROM public.dijkstra_only(s_id, t_id, NULL);
-  
+    SELECT * FROM public.dijkstra_only(s_id, t_id, profile, NULL);
+
     -- If still no path: truly disconnected vertices
     IF NOT FOUND THEN
       RAISE EXCEPTION

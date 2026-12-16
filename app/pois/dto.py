@@ -8,6 +8,8 @@ from pois.enums import POICategory
 from pois.models import POI
 from pois.exceptions import InvalidRadiusError, InvalidCategoryError
 from utils.validation import check_endpoints
+from routes.validation import parse_profile
+from routes.enums import RouteProfile
 
 
 @dataclass
@@ -16,10 +18,12 @@ class POISearchRequest:
     lon_start: float
     lat_end: float
     lon_end: float
+    profile: RouteProfile
     category: POICategory
     radius_m: float
 
     def __post_init__(self):
+        self.profile = parse_profile(self.profile)
         try:
             self.category = POICategory(self.category)
             # raw str accepted, converted in __post_init__

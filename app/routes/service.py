@@ -14,6 +14,7 @@ class RouteService:
         route = self.repository.find_route(
             request.lat_start, request.lon_start,
             request.lat_end, request.lon_end,
+            request.profile,
             request.speed_kmh
             )
         return RouteSearchResponse(result=route)

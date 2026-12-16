@@ -5,20 +5,29 @@
 <html lang="en">
     <head>
         <meta charset="utf-8" />
-        <title> Routing bycicle - Nevers-city </title>
+        <title> Routing bicycle - Nevers-city </title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
         <link rel="stylesheet" href="/static/style.css"/>
         <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     </head>
     <body>
-        <div id="info">Clic your departure point</div>
+        <div id="info">Click your departure point</div>
         <div id="poi-panel" class="hidden">
             <button class="poi-btn" data-category="bike">Bike</button>
             <button class="poi-btn" data-category="catering">Catering</button>
             <button class="poi-btn" data-category="services">Services</button>
             <button class="poi-btn" data-category="culture">Culture</button>
         </div>
+        <fieldset id="profile-panel">
+            <legend>Profile</legend>
+            <label>
+                <input type="radio" name="profile" value="flat" checked> Flat
+            </label>
+            <label>
+                <input type="radio" name="profile" value="slope"> Slope
+            </label>
+        </fieldset>
         <div id="map"></div>
 
 
@@ -29,9 +38,3 @@
 
 
 
-
-
-
-
-
-</html>

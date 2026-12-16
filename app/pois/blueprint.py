@@ -19,15 +19,16 @@ def search_pois():
     lon_start = request.args.get("lon_start", type=float)
     lat_end = request.args.get("lat_end", type=float)
     lon_end = request.args.get("lon_end", type=float)
+    profile = request.args.get("profile")
     category = request.args.get("category")
     radius_m = request.args.get("radius_m", type=float)
-    if None in (lat_start, lon_start, lat_end, lon_end, category, radius_m):
+    if None in (lat_start, lon_start, lat_end, lon_end, profile, category, radius_m):
         return jsonify({
             "status": "error",
             "message": "Missing or invalid parameters."
-            " Expected: lat_start, lon_start, lat_end, lon_end, category, radius_m"
+            " Expected: lat_start, lon_start, lat_end, lon_end, profile, category, radius_m"
         }), 400
-    poi_search = POISearchRequest(lat_start, lon_start, lat_end, lon_end, category, radius_m)
+    poi_search = POISearchRequest(lat_start=lat_start, lon_start=lon_start, lat_end=lat_end, lon_end=lon_end, profile=profile, category=category, radius_m=radius_m)
     conn = get_db_conn()
     try:
         repo = POIRepository(conn)

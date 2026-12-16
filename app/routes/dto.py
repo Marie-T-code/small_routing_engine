@@ -5,7 +5,9 @@
 
 from dataclasses import dataclass
 
+from routes.enums import RouteProfile
 from routes.exceptions import InvalidSpeedError
+from routes.validation import parse_profile
 from utils.validation import check_endpoints
 
 
@@ -15,9 +17,11 @@ class RouteSearchRequest:
     lon_start: float
     lat_end: float
     lon_end: float
+    profile: RouteProfile
     speed_kmh: float
 
     def __post_init__(self):
+        self.profile = parse_profile(self.profile)
         check_endpoints(self.lat_start, self.lon_start, self.lat_end, self.lon_end)
         if not (10 <= self.speed_kmh <= 25):
             raise InvalidSpeedError(
